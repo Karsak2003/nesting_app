@@ -143,6 +143,7 @@ def sequential_placement(
                         distance, cp1, cp2, normal = collision_detector.calculate_min_distance(
                             transformed_shape, other_shape, min_gap
                         )
+                        print(f"⚠️ КОЛЛИЗИЯ: {agent.shape.name} и {other_agent.shape.name}, distance={distance:.2f}, normal={normal}")
                         if distance < min_gap:
                             penetration = min_gap - distance
                             # Смещение пропорционально массам

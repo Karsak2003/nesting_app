@@ -2,6 +2,9 @@
 Серверная часть приложения ИАГИ на FastAPI
 Предоставляет API для оптимизации раскроя плоских деталей
 """
+#========================================================
+#region IMPORTS and preload
+#========================================================
 import sys, asyncio
 
 if sys.platform == "win32":
@@ -43,13 +46,15 @@ from app import (
     import_dxf, import_step, export_results, get_config, load_profile
 )
 
-
 # Хранилище задач оптимизации
 optimization_tasks: Dict[str, Dict[str, Any]] = {}
 
 # Временная директория для файлов
 TEMP_DIR = Path(tempfile.gettempdir()) / 'iagi_server'
 TEMP_DIR.mkdir(exist_ok=True)
+#========================================================
+#endregion IMPORTS and preload
+#========================================================
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -85,15 +90,15 @@ app = FastAPI(
 class OptimizationRequest(BaseModel):
     """Запрос на оптимизацию"""
     profile:                    str =   Field(default='medium_precision', description='Профиль конфигурации')
-    algorithm:                  str =   Field(default='sequential', description='Алгоритм размещения')
-    technology:                 str =   Field(default='laser', description='Технология резки')
-    min_gap:                    float = Field(default=0.5, description='Минимальный зазор (мм)')
-    time_limit:                 int =   Field(default=300, description='Лимит времени (секунды)')
-    sheet_width:                float = Field(default=2000.0, description='Ширина листа (мм)')
-    sheet_height:               float = Field(default=1000.0, description='Высота листа (мм)')
-    use_original_positions:     bool =  Field(default=True, description='Использовать исходные позиции')
-    history_sample_rate:        int =   Field( default=5, description='Сохранять снимок current_shapes каждые N итераций')
-    progress_callback_interval: int =   Field( default=20, description='Частота записи в history (в итерациях симуляции)' )
+    algorithm:                  str =   Field(default='sequential',       description='Алгоритм размещения')
+    technology:                 str =   Field(default='laser',            description='Технология резки')
+    min_gap:                    float = Field(default=0.5,                description='Минимальный зазор (мм)')
+    time_limit:                 int =   Field(default=300,                description='Лимит времени (секунды)')
+    sheet_width:                float = Field(default=2000.0,             description='Ширина листа (мм)')
+    sheet_height:               float = Field(default=1000.0,             description='Высота листа (мм)')
+    use_original_positions:     bool =  Field(default=True,               description='Использовать исходные позиции')
+    history_sample_rate:        int =   Field(default=5,                  description='Сохранять снимок current_shapes каждые N итераций')
+    progress_callback_interval: int =   Field(default=20,                 description='Частота записи в history (в итерациях симуляции)' )
 
 
 class OptimizationResponse(BaseModel):
@@ -526,13 +531,11 @@ async def get_shapes_info(file: UploadFile = File(...)):
                 "priority": getattr(shape, 'priority', None),
                 "bounding_box": bbox
             })
-        
         return {
             "filename": file.filename,
             "num_shapes": len(shapes),
             "shapes": shape_infos
         }
-        
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
     finally:
